@@ -1,0 +1,19 @@
+name: daresplat
+channels:
+  - pytorch
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.8.20
+  - pip=22.3.1
+  - pytorch=1.12.1=py3.8_cuda11.6_cudnn8.3.2_0
+  - torchvision=0.13.1=py38_cu116
+  - cudatoolkit=11.6
+  - numpy=1.24.4
+  - mkl=2023.1
+  - pillow=9.4.0
+  - plyfile=1.1
+  - tqdm=4.67.1
+  - ninja
+  - setuptools=68.2.2
+  - wheel
