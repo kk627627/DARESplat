@@ -4,6 +4,14 @@
 
 [English](README.md) · [验证记录](VALIDATION.md) · [第三方代码与许可](NOTICE.md)
 
+[**项目主页**](https://kk627627.github.io/DARESplat/?lang=zh) · [渲染对比](https://kk627627.github.io/DARESplat/?lang=zh#compare) · [逐场景结果](docs/DARESplat-benchmark.csv)
+
+[![DARESplat 在 Bicycle 和 Bonsai 场景的新视角渲染](docs/media/preview.gif)](https://kk627627.github.io/DARESplat/?lang=zh)
+
+在单张 RTX 4090 上，DARESplat 相比 FastGS 在 13 个场景上均缩短了训练时间，逐场景平均节时 **12.16%**，平均 PSNR 变化为 **−0.004 dB**。两种方法均保留 30,000 次逐视角反向传播。以上为随机种子 0 的配对实验结果。
+
+也可以下载仓库后直接打开 `docs/index.html`，离线浏览五段新视角视频和 13 组同视角渲染对比。
+
 DARESplat 在 FastGS 的参数更新调度下，减少 3D Gaussian Splatting 训练中重复执行的计算。核心方法包括两个模块。
 
 - **Index-Free Visibility Processing（IVP）** 根据投影半径判断可见性，在一个 CUDA 内核中原位更新致密化统计量。进入细化阶段后跳过统计内核。两个阶段都无需为当前采样视角构造显式可见高斯索引列表。

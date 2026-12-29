@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>DARESplat — Efficient 3D Gaussian Splatting Training</title>
+    <meta
+      name="description"
+      content="Explore five novel-view videos and compare DARESplat with FastGS across 13 scenes. DARESplat reduces training time by 12.16% on average while retaining all 30,000 per-view backward passes."
+    />
+    <meta name="theme-color" content="#0c0e0f" />
+    <link rel="icon" href="mark.svg" type="image/svg+xml" />
+    <link rel="preload" href="manrope.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="media/bicycle.webp" as="image" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="measurements.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="github" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.11.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.06-.72.08-.71.08-.71 1.17.09 1.79 1.21 1.79 1.21 1.04 1.78 2.72 1.27 3.38.97.11-.75.41-1.26.74-1.56-2.58-.29-5.29-1.28-5.29-5.73 0-1.27.45-2.31 1.2-3.13-.12-.29-.52-1.47.11-3.07 0 0 .98-.32 3.19 1.19a11.12 11.12 0 0 1 5.82 0c2.22-1.51 3.19-1.19 3.19-1.19.64 1.6.24 2.78.12 3.07.74.82 1.19 1.86 1.19 3.13 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16v3.16c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"
+        />
+      </symbol>
+      <symbol id="play" viewBox="0 0 24 24">
+        <path
+          d="M6 4.7a1.35 1.35 0 0 1 2-1.2l12 7.3a1.4 1.4 0 0 1 0 2.4L8 20.5a1.35 1.35 0 0 1-2-1.2z"
+          fill="currentColor"
+          stroke="none"
+        />
+      </symbol>
+      <symbol id="pause" viewBox="0 0 24 24">
+        <g fill="currentColor" stroke="none">
+          <rect x="5" y="4" width="5" height="16" rx="1" />
+          <rect x="14" y="4" width="5" height="16" rx="1" />
+        </g>
+      </symbol>
+      <symbol id="split" viewBox="0 0 24 24">
+        <path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4m6-16h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M12 2v20" />
+      </symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5" /></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5" /></symbol>
+      <symbol id="menu" viewBox="0 0 24 24"><path d="M3 7h18M3 16h18" /></symbol>
+      <symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+      <symbol id="grip" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4" /></symbol>
+      <symbol id="table" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <path d="M3 10h18M3 15h18M10 10v10" />
+      </symbol>
+      <symbol id="globe" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <ellipse cx="12" cy="12" rx="4" ry="9" />
+        <path d="M3 12h18" />
+      </symbol>
+    </svg>
+    <header>
+      <div class="wrap head">
+        <a href="#overview" class="brand" aria-label="DARESplat"
+          ><img src="mark.svg" width="37" height="37" alt="" />DARESplat</a
+        >
+        <nav id="nav">
+          <a href="#overview" class="active" data-t="overview">Overview</a
+          ><a href="#compare" data-t="compare">Comparison</a><a href="#method" data-t="method">Method</a
+          ><a href="#results" data-t="results">Results</a>
+        </nav>
+        <div class="navtools">
+          <button id="lang" class="lang">
+            <svg><use href="#globe" /></svg><span>中文</span>
+          </button>
+          <a
+            class="github"
+            href="https://github.com/kk627627/DARESplat"
+            target="_blank"
+            rel="noopener"
+            aria-label="GitHub"
+            ><svg><use href="#github" /></svg><span>GitHub</span></a
+          >
+          <button
+            class="menu icon"
+            id="mobileMenu"
+            aria-controls="nav"
+            aria-expanded="false"
+            data-label="menu"
+          >
+            <svg><use href="#menu" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section id="overview">
+        <div class="hero">
+          <div class="backdrop">
+            <video
+              id="heroVideo"
+              src="media/bicycle.mp4"
+              poster="media/bicycle.webp"
+              playsinline
+              muted
+              loop
+              preload="metadata"
+              aria-label="Bicycle"
+            ></video>
+          </div>
+          <div class="wrap heroInner">
+            <div class="intro">
+              <div class="eyebrow" data-t="kicker">3D Gaussian Splatting</div>
+              <h1>DARE<span>Splat</span></h1>
+              <p class="title" data-t="title">
+                Dependency-Aware Redundancy Elimination for Efficient 3D Gaussian Splatting Training
+              </p>
+              <div class="actions">
+                <button class="btn primary" id="watch">
+                  <svg><use href="#play" /></svg><span data-t="watch">Play demo</span>
+                </button>
+                <a class="btn" href="#compare"
+                  ><svg><use href="#split" /></svg><span data-t="cta">Compare renders</span></a
+                >
+              </div>
+            </div>
+            <div class="controls">
+              <div class="sceneMeta">
+                <strong id="currentScene">Bicycle</strong><span id="currentData">Mip-NeRF 360</span>
+              </div>
+              <button id="toggle" class="icon" data-label="play">
+                <svg><use href="#play" /></svg>
+              </button>
+              <input id="seek" data-label="seek" type="range" min="0" max="1000" step="1" value="0" />
+              <span id="clock">0:00 / 0:08</span>
+              <button id="expandVideo" class="icon" data-label="expand">
+                <svg><use href="#expand" /></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="wrap">
+          <div class="reel" id="reel" role="group" data-label="scenes"></div>
+          <div class="stats">
+            <div>
+              <b>12.16<span>%</span></b>
+              <p data-t="less">Less training time vs. FastGS</p>
+            </div>
+            <div>
+              <b>13<span> / 13</span></b>
+              <p data-t="all">Scenes trained faster</p>
+            </div>
+            <div>
+              <b>−0.004 <span>dB</span></b>
+              <p data-t="psnr">Mean PSNR change</p>
+            </div>
+            <div>
+              <b>30,000</b>
+              <p data-t="passes">Backward passes retained</p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="block" id="compare">
+        <div class="wrap">
+          <div class="eyebrow" data-t="compare">Comparison</div>
+          <div class="heading">
+            <h2 data-t="compareTitle">Same view, less training time.</h2>
+            <div class="select">
+              <select id="scenePicker" data-label="choose"></select
+              ><svg><use href="#chev" /></svg>
+            </div>
+          </div>
+          <div class="comparison">
+            <div>
+              <div id="frame" class="frame" aria-busy="true">
+                <img id="fast" draggable="false" alt="" /><img id="dare" draggable="false" alt="" />
+                <span class="badge left">FastGS</span><span class="badge right">DARESplat</span>
+                <div class="splitLine">
+                  <div>
+                    <svg><use href="#grip" /></svg>
+                  </div>
+                </div>
+                <input id="wipe" data-label="wipe" type="range" min="0" max="100" value="50" step="0.2" />
+                <p id="pairStatus" role="status"></p>
+              </div>
+              <div class="under">
+                <span data-t="drag">Drag to compare the same held-out view.</span><span id="viewId"></span>
+              </div>
+            </div>
+            <aside>
+              <div id="sceneInfo" class="mono"></div>
+              <div id="gain" aria-live="polite"></div>
+              <div id="savingText"></div>
+              <div id="bars"></div>
+              <div id="qtable"></div>
+              <p id="viewCount" class="small"></p>
+            </aside>
+          </div>
+        </div>
+      </section>
+      <section class="block" id="method">
+        <div class="wrap">
+          <div class="eyebrow" data-t="method">Method</div>
+          <h2 data-t="methodTitle">Where does the time go?</h2>
+          <p class="lead" data-t="methodLead"></p>
+          <div class="methods">
+            <article>
+              <div class="diagram" id="ivp" aria-hidden="true"></div>
+              <h3><span>IVP</span> <b data-t="ivp">Index-Free Visibility Processing</b></h3>
+              <p data-t="ivpText"></p>
+            </article>
+            <article>
+              <div class="diagram" id="wad" aria-hidden="true"></div>
+              <h3><span>WAD</span> <b data-t="wad">Windowed Attribute Differentiation</b></h3>
+              <p data-t="wadText"></p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section class="block" id="results">
+        <div class="wrap">
+          <div class="eyebrow" data-t="results">Results</div>
+          <div class="heading">
+            <h2 data-t="resultsTitle">Across 13 scenes.</h2>
+            <a class="btn" download href="DARESplat-benchmark.csv"
+              ><svg><use href="#table" /></svg><span data-t="csv">Download CSV</span></a
+            >
+          </div>
+          <div id="filters" role="group" data-label="filter"></div>
+          <div id="resultsTable" tabindex="0" role="region" data-label="benchmark"></div>
+          <p class="note" data-t="protocol"></p>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <a href="#overview" class="brand"><img src="mark.svg" width="32" height="32" alt="" />DARESplat</a>
+      <span data-t="foot">Efficient 3D Gaussian Splatting Training</span>
+      <a href="https://github.com/kk627627/DARESplat" target="_blank" rel="noopener"
+        ><svg><use href="#github" /></svg>GitHub</a
+      >
+    </footer>
+    <dialog id="cinema" aria-labelledby="filmHeading">
+      <div class="filmHead">
+        <div><strong id="filmHeading"></strong><span id="filmGain"></span></div>
+        <button id="closeVideo" class="icon" data-label="close" autofocus>
+          <svg><use href="#close" /></svg>
+        </button>
+      </div>
+      <video id="film" playsinline muted controls></video>
+      <div id="filmList" role="group" data-label="scenes"></div>
+    </dialog>
+  </body>
+</html>

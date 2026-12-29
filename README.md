@@ -4,6 +4,14 @@
 
 [简体中文](README_zh.md) · [Installation](#installation) · [Quick start](#quick-start) · [Datasets](#datasets) · [Ablations](#ablations) · [Validation](VALIDATION.md)
 
+[**Project page**](https://kk627627.github.io/DARESplat/) · [Compare renders](https://kk627627.github.io/DARESplat/#compare) · [Per-scene results](docs/DARESplat-benchmark.csv)
+
+[![DARESplat novel views of Bicycle and Bonsai](docs/media/preview.gif)](https://kk627627.github.io/DARESplat/)
+
+On one RTX 4090, DARESplat reduced training time on **all 13 scenes** compared with FastGS. The mean per-scene reduction was **12.16%**, with a mean PSNR change of **−0.004 dB**. Both methods retained 30,000 per-view backward passes in these paired seed-0 runs.
+
+Open `docs/index.html` locally to explore five novel-view videos and compare held-out renders for all 13 scenes offline.
+
 DARESplat accelerates scene-specific 3D Gaussian Splatting training on top of [FastGS](https://github.com/fastgs/FastGS). It changes when visibility statistics and Gaussian attribute transformations are computed while preserving the FastGS update schedule.
 
 - **Index-Free Visibility Processing (IVP)** tests projected radii and updates densification statistics in one CUDA kernel. The training loop omits this kernel during refinement. Neither stage builds an explicit list of visible Gaussian indices for the sampled view.
